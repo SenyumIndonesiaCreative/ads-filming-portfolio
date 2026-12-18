@@ -165,17 +165,13 @@ function loadPortfolio() {
    PORTFOLIO RENDERING
 -------------------------------------------------- */
 
+
 function renderPortfolio(projects) {
 
   if (!featuredContainer) return;
 
-  const featured = projects.filter(project => {
-    return project.featured === true ||
-      String(project.featured).toLowerCase() === 'true';
-  });
-
-  // Homepage displays only featured projects.
-  const selectedProjects = featured.slice(0, 4);
+  // Randomize all available projects.
+  const selectedProjects = shuffleArray(projects).slice(0, 4);
 
   featuredContainer.replaceChildren();
 
@@ -183,7 +179,7 @@ function renderPortfolio(projects) {
 
     featuredContainer.innerHTML = `
       <div class="works-error">
-        No featured projects available yet.
+        No projects available yet.
       </div>
     `;
 
