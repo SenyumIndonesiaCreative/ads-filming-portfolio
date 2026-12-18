@@ -129,32 +129,56 @@
 
   </main>
 
-  <!-- Reuse the same video modal -->
-  <dialog class="video-modal" id="videoModal">
 
-    <div class="modal-header">
-      <div class="modal-info">
-        <p id="modalClient">ADS FILMING</p>
-        <h3 id="modalTitle">Project title</h3>
+<!-- Immersive Cinema Viewer -->
+<dialog class="video-modal" id="videoModal">
+  <div class="cinema-viewer">
+
+    <header class="cinema-header">
+      <a href="index.html" class="cinema-brand">
+        ADS FILMING <span>BY SIC</span>
+      </a>
+
+      <button
+        class="cinema-close"
+        id="modalClose"
+        type="button"
+        aria-label="Close video"
+      >
+        <span>ESC</span>
+        <span class="cinema-close-icon">×</span>
+      </button>
+    </header>
+
+    <main class="cinema-content">
+
+      <div class="cinema-video">
+        <iframe
+          id="videoFrame"
+          src="about:blank"
+          title="ADS FILMING Portfolio"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
       </div>
 
-      <button class="modal-close" id="modalClose" type="button" aria-label="Close video">
-        ✕
-      </button>
-    </div>
+      <div class="cinema-details">
+        <div class="cinema-project">
+          <p id="modalClient">CLIENT / CATEGORY</p>
+          <h2 id="modalTitle">Project title</h2>
+        </div>
 
-    <div class="video-frame">
-      <iframe
-        id="videoFrame"
-        src="about:blank"
-        title="Portfolio video player"
-        allow="autoplay; picture-in-picture"
-        allowfullscreen
-        referrerpolicy="strict-origin-when-cross-origin"
-      ></iframe>
-    </div>
+        <div class="cinema-signature">
+          <span>SELECTED WORKS</span>
+          <span>SENYUM INDONESIA CREATIVE</span>
+        </div>
+      </div>
 
-  </dialog>
+    </main>
+  </div>
+</dialog>
+
 
   <script src="js/main.js" defer></script>
 
