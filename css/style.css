@@ -693,12 +693,6 @@
   padding: 25px 0 55px;
 }
 
-.cinema-content {
-  width: 96vw;
-  max-width: 1920px;
-  margin: 0 auto;
-  padding: 8px 0 30px;
-}
 
 .cinema-video {
   position: relative;
@@ -801,5 +795,51 @@ body.modal-open {
 @media (prefers-reduced-motion: reduce) {
   .video-modal[open] {
     animation: none;
+  }
+}
+
+
+/* =========================================
+   ALL WORKS — LARGER CINEMA VIEWER
+========================================= */
+
+.all-works-page .video-modal {
+  padding: 0;
+}
+
+.all-works-page .cinema-header {
+  height: 42px;
+  padding: 0 1vw;
+}
+
+.all-works-page .cinema-content {
+  width: 98vw;
+  max-width: none;
+  margin: 0 auto;
+  padding: 4px 0 24px;
+}
+
+.all-works-page .cinema-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.all-works-page .cinema-details {
+  padding: 16px 1vw 0;
+}
+
+@media (max-width: 700px) {
+  .all-works-page .cinema-header {
+    height: 48px;
+    padding: 0 16px;
+  }
+
+  .all-works-page .cinema-content {
+    width: 100%;
+    padding: 0 0 24px;
+  }
+
+  .all-works-page .cinema-details {
+    padding: 18px 16px 0;
   }
 }
