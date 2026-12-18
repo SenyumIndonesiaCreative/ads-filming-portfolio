@@ -70,6 +70,12 @@ let allProjects = [];
 let activeCategory = 'all';
 let searchQuery = '';
 
+const videoModal = document.getElementById('videoModal');
+const videoFrame = document.getElementById('videoFrame');
+const modalTitle = document.getElementById('modalTitle');
+const modalClient = document.getElementById('modalClient');
+const modalClose = document.getElementById('modalClose');
+
 function loadPortfolio() {
 
   const isHomepage = !!featuredContainer;
@@ -225,7 +231,12 @@ function initializeAllWorks(projects) {
     )
   ];
 
+ if (categoryFilters) {
   categoryFilters.innerHTML = '';
+} else {
+  console.error('Category filters container not found.');
+  return;
+}
 
   createFilterButton('all', 'All');
 
@@ -644,7 +655,6 @@ function initializeHeroSlideshow(images) {
   let shuffledImages = shuffleArray(imageList);
   let imageIndex = 0;
   let activeLayer = 0;
-  let hasStarted = false;
 
 
   // Avoid repeating images before all have been displayed.
@@ -734,9 +744,7 @@ function initializeHeroSlideshow(images) {
     nextLayer.classList.add('is-visible', 'is-zooming');
 
     previousLayer.classList.remove('is-visible');
-
-   hasStarted = true;
-
+    
     activeLayer = nextLayerIndex;
 
     return duration;
@@ -761,7 +769,7 @@ function initializeHeroSlideshow(images) {
       setTimeout(resolve, duration);
     });
 
-    // Wait for the next image if its download is not finished.
+    // Wait for the next image if its download is not finished.  
     const nextImage = await nextImagePromise;
 
     if (nextImage) {
@@ -775,7 +783,7 @@ function initializeHeroSlideshow(images) {
   prepareNextImage().then(runSlideshow);
 
 }
-
+  
 /* --------------------------------------------------
    INITIALIZE
 -------------------------------------------------- */
