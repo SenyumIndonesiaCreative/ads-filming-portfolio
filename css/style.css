@@ -144,24 +144,239 @@
 
 }
 
-    /* Selected work */
-    .works { padding-top: clamp(82px, 11vw, 145px); }
-    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
-    .section-head h2 { margin: 0; font-size: clamp(38px, 5.5vw, 68px); line-height: .98; letter-spacing: -.075em; font-weight: 600; }
-    .section-head h2 span { color: var(--amber); }
-    .section-note { max-width: 280px; margin: 0 0 4px; color: var(--muted); font-size: 12px; line-height: 1.75; }
-    .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 42px 22px; }
-    .work-card { min-width: 0; }
-    .work-image { overflow: hidden; aspect-ratio: 1.58; background: #d8d4cb; }
-    .work-image img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.84); transition: transform .65s ease; }
-    .work-card:hover .work-image img { transform: scale(1.035); }
-    .work-meta { display: flex; justify-content: space-between; align-items: start; gap: 15px; padding-top: 13px; }
-    .work-meta h3 { margin: 0 0 5px; font-size: 17px; letter-spacing: -.04em; font-weight: 600; }
-    .work-meta p { margin: 0; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
-    .work-year { color: var(--muted); font-size: 10px; white-space: nowrap; }
-    .all-works { display: inline-flex; align-items: center; gap: 12px; margin-top: 36px; padding-bottom: 7px; border-bottom: 1px solid var(--ink); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    .all-works span { color: var(--amber); font-size: 17px; transition: transform .2s; }
-    .all-works:hover span { transform: translateX(4px); }
+   
+/* --------------------------------------------------
+   SELECTED WORKS — ASYMMETRIC EDITORIAL GRID
+-------------------------------------------------- */
+
+.works {
+  padding-top: clamp(82px, 11vw, 145px);
+}
+
+.section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 38px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: clamp(38px, 5.5vw, 68px);
+  line-height: .98;
+  letter-spacing: -.075em;
+  font-weight: 600;
+}
+
+.section-head h2 span {
+  color: var(--amber);
+}
+
+.section-note {
+  max-width: 280px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* Main grid */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 42px 22px;
+}
+
+/* Project card */
+.work-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* First and fourth projects — full width */
+.work-card:nth-child(1),
+.work-card:nth-child(4) {
+  grid-column: 1 / -1;
+}
+
+/* Thumbnail */
+.work-image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: #d8d4cb;
+}
+
+/* Landscape thumbnails */
+.work-card:nth-child(1) .work-image,
+.work-card:nth-child(4) .work-image {
+  aspect-ratio: 16 / 9;
+}
+
+/* Image */
+.work-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(.84);
+  transition: transform .75s cubic-bezier(.2,.7,.2,1);
+}
+
+/* Subtle hover overlay */
+.work-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.12);
+  opacity: 0;
+  transition: opacity .4s ease;
+  pointer-events: none;
+}
+
+.work-card:hover .work-image img {
+  transform: scale(1.035);
+}
+
+.work-card:hover .work-image::after {
+  opacity: 1;
+}
+
+/* Play button */
+.play-icon {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.75);
+  border-radius: 50%;
+  background: rgba(248,247,243,.92);
+  opacity: 0;
+  transform: translate(-50%, -45%);
+  transition: opacity .35s ease, transform .35s ease;
+}
+
+.play-icon::before {
+  content: "";
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 10px solid var(--ink);
+}
+
+.work-card:hover .play-icon {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* Project information */
+.work-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 15px;
+  padding-top: 15px;
+}
+
+.work-meta h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  letter-spacing: -.04em;
+  font-weight: 600;
+}
+
+.work-meta p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.work-client {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Footer */
+.all-works {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 36px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.all-works span {
+  color: var(--amber);
+  font-size: 17px;
+  transition: transform .2s;
+}
+
+.all-works:hover span {
+  transform: translateX(4px);
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .section-head {
+    display: block;
+  }
+
+  .section-note {
+    margin-top: 13px;
+  }
+
+  .work-grid {
+    gap: 32px 16px;
+  }
+}
+
+@media (max-width: 540px) {
+  .work-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .work-meta {
+    padding-top: 12px;
+  }
+
+  .work-meta h3 {
+    font-size: 16px;
+  }
+
+  .play-icon {
+    width: 46px;
+    height: 46px;
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
 
     /* Short brand introduction */
     .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start; margin-top: clamp(95px, 13vw, 170px); padding-top: 28px; border-top: 1px solid var(--line); }
