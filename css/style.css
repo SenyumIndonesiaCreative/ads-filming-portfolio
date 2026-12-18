@@ -843,3 +843,23 @@ body.modal-open {
     padding: 18px 16px 0;
   }
 }
+
+.all-works-page #videoModal {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  inset: 0 !important;
+  margin: 0 !important;
+}
+
+.all-works-page #videoModal .cinema-content {
+  width: 98vw !important;
+  max-width: none !important;
+  margin: 0 auto !important;
+  padding: 4px 0 24px !important;
+}
+
+.all-works-page #videoModal .cinema-video {
+  width: 100% !important;
+}
