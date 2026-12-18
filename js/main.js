@@ -61,26 +61,112 @@ if (yearElement) {
 const featuredContainer = document.getElementById('featuredWorks');
 const worksCount = document.getElementById('worksCount');
 
-const videoModal = document.getElementById('videoModal');
-const videoFrame = document.getElementById('videoFrame');
-const modalTitle = document.getElementById('modalTitle');
-const modalClient = document.getElementById('modalClient');
-const modalClose = document.getElementById('modalClose');
+const allWorksGrid = document.getElementById('allWorksGrid');
+const allWorksCount = document.getElementById('allWorksCount');
+const projectSearch = document.getElementById('projectSearch');
+const categoryFilters = document.getElementById('categoryFilters');
 
+let allProjects = [];
+let activeCategory = 'all';
+let searchQuery = '';
 
 function loadPortfolio() {
 
-  if (!featuredContainer) return;
+  const isHomepage = !!featuredContainer;
+  const isAllWorksPage = !!allWorksGrid;
 
-  featuredContainer.innerHTML = `
+  if (!isHomepage && !isAllWorksPage) return;
+
+  const target = isHomepage ? featuredContainer : allWorksGrid;
+
+  target.innerHTML = `
     <div class="works-loading">
       <span class="loading-dot"></span>
-      Loading selected works...
+      Loading portfolio...
     </div>
   `;
 
   const callbackName = 'sicPortfolioCallback';
 
+  delete window[callbackName];
+
+  const script = document.createElement('script');
+
+  let completed = false;
+
+  const timeout = setTimeout(() => {
+
+    if (completed) return;
+
+    completed = true;
+
+    delete window[callbackName];
+    script.remove();
+
+    if (isHomepage) {
+      showPortfolioError('The portfolio could not be loaded. Please try again.');
+    } else {
+      target.innerHTML = '<div class="works-error">Unable to load portfolio. Please try again.</div>';
+    }
+
+  }, 15000);
+
+  window[callbackName] = function(data) {
+
+    if (completed) return;
+
+    completed = true;
+    clearTimeout(timeout);
+
+    script.remove();
+    delete window[callbackName];
+
+    if (!Array.isArray(data)) {
+
+      const message = data?.message || 'Invalid portfolio response.';
+
+      if (isHomepage) {
+        showPortfolioError(message);
+      } else {
+        target.innerHTML = `<div class="works-error">${message}</div>`;
+      }
+
+      return;
+    }
+
+    allProjects = data;
+
+    if (isHomepage) {
+      renderPortfolio(data);
+    } else {
+      initializeAllWorks(data);
+    }
+
+  };
+
+  script.onerror = () => {
+
+    if (completed) return;
+
+    completed = true;
+    clearTimeout(timeout);
+
+    delete window[callbackName];
+
+    target.innerHTML = '<div class="works-error">Unable to connect to the portfolio database.</div>';
+
+  };
+
+  script.src =
+    API_URL +
+    '?callback=' +
+    callbackName +
+    '&_=' +
+    Date.now();
+
+  document.body.appendChild(script);
+
+}
   // Remove previous callback if any.
   delete window[callbackName];
 
@@ -201,7 +287,134 @@ function renderPortfolio(projects) {
 
 }
 
+/* --------------------------------------------------
+   ALL WORKS PAGE
+-------------------------------------------------- */
 
+function initializeAllWorks(projects) {
+
+  if (!allWorksGrid) return;
+
+  const categories = [
+    ...new Set(
+      projects
+        .map(project => project.category)
+        .filter(Boolean)
+    )
+  ];
+
+  categoryFilters.innerHTML = '';
+
+  createFilterButton('all', 'All');
+
+  categories.forEach(category => {
+    createFilterButton(category, category);
+  });
+
+  renderAllWorks();
+}
+
+
+function createFilterButton(category, label) {
+
+  const button = document.createElement('button');
+
+  button.type = 'button';
+  button.className =
+    'filter-button' +
+    (category === 'all' ? ' active' : '');
+
+  button.textContent = label;
+  button.dataset.category = category;
+
+  button.addEventListener('click', () => {
+
+    activeCategory = category;
+
+    categoryFilters
+      .querySelectorAll('.filter-button')
+      .forEach(item => {
+        item.classList.toggle(
+          'active',
+          item.dataset.category === category
+        );
+      });
+
+    renderAllWorks();
+
+  });
+
+  categoryFilters.appendChild(button);
+
+}
+
+
+function renderAllWorks() {
+
+  if (!allWorksGrid) return;
+
+  const filteredProjects = allProjects.filter(project => {
+
+    const matchesCategory =
+      activeCategory === 'all' ||
+      project.category === activeCategory;
+
+    const searchableText = [
+      project.title,
+      project.client,
+      project.category
+    ].join(' ').toLowerCase();
+
+    const matchesSearch =
+      searchableText.includes(searchQuery);
+
+    return matchesCategory && matchesSearch;
+
+  });
+
+  allWorksGrid.replaceChildren();
+
+  if (filteredProjects.length === 0) {
+
+    allWorksGrid.innerHTML = `
+      <div class="works-error">
+        No projects found.
+      </div>
+    `;
+
+  } else {
+
+    filteredProjects.forEach(project => {
+
+      allWorksGrid.appendChild(
+        createProjectCard(project)
+      );
+
+    });
+
+  }
+
+  if (allWorksCount) {
+
+    allWorksCount.textContent =
+      `${filteredProjects.length} projects`;
+
+  }
+
+}
+
+
+if (projectSearch) {
+
+  projectSearch.addEventListener('input', () => {
+
+    searchQuery = projectSearch.value.trim().toLowerCase();
+
+    renderAllWorks();
+
+  });
+
+}
 /* --------------------------------------------------
    CREATE PROJECT CARD
 -------------------------------------------------- */
@@ -646,4 +859,7 @@ function initializeHeroSlideshow(images) {
 -------------------------------------------------- */
 
 loadPortfolio();
-loadHeroSlideshow();
+
+if (heroContainer) {
+  loadHeroSlideshow();
+}
