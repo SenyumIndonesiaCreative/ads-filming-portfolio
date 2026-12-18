@@ -1,54 +1,51 @@
-# SIC Homepage Prototype — Visual Studio Code
 
-Prototype homepage for **Senyum Indonesia Creative**, using a simple light-editorial direction with an emphasis on production imagery.
+# ADS FILMING — Senyum Indonesia Creative
 
-## Open in Visual Studio Code
+Portfolio website for ADS FILMING by Senyum Indonesia Creative.
 
-1. Extract the ZIP file.
-2. Open Visual Studio Code.
-3. Choose **File → Open Folder...** and select `SIC-Homepage-Visual-Studio-Code`.
-4. Open `index.html`.
-5. Preview the site by opening `index.html` in a browser, or use the recommended **Live Server** extension and click **Go Live**.
+## Live Website
 
-No Node.js, npm, build step, or framework is required.
+- Homepage: https://senyumindonesiacreative.github.io/ads-filming-portfolio/adsfilming.html
+- All Works: https://senyumindonesiacreative.github.io/ads-filming-portfolio/adsfilming_all-works.html
 
-## Project structure
+## Project Structure
 
 ```text
-SIC-Homepage-Visual-Studio-Code/
-├── .vscode/
-│   └── extensions.json
+ads-filming-portfolio/
 ├── assets/
 │   └── sic-logo.jpg
 ├── css/
-│   └── style.css
+│   └── adsfilming_portofolio_style.css
 ├── js/
-│   └── main.js
-├── index.html
+│   └── adsfilming_portofolio.js
 ├── .gitignore
-└── README.md
+├── README.md
+├── adsfilming.html
+└── adsfilming_all-works.html
 ```
 
-## Where to edit
+## Where to Edit
 
-- **Page content / sections:** `index.html`
-- **Colors, typography, spacing, responsive layout:** `css/style.css`
-- **Mobile navigation and interactions:** `js/main.js`
-- **Logo and other local images:** `assets/`
+- Homepage: `adsfilming.html`
+- All Projects: `adsfilming_all-works.html`
+- Styles and responsive layout: `css/adsfilming_portofolio_style.css`
+- JavaScript and interactions: `js/adsfilming_portofolio.js`
+- Logo and local assets: `assets/`
 
-## Current homepage sections
+## Portfolio Data
 
-- Navigation: Works, About, Contact
-- Hero statement and large visual
-- Selected Works (four demo entries)
-- Short About introduction
-- Contact and footer
+Project information is retrieved dynamically from Google Sheets through Google Apps Script.
 
-## Before publishing
+The website supports:
+- Dynamic Selected Works
+- Complete All Works portfolio
+- Project search and category filters
+- YouTube and Google Drive video embeds
+- Background BTS slideshow
+- Immersive video viewer
 
-- Replace demo project titles and Unsplash images with SIC's actual projects.
-- Replace the hero image with the official SIC showreel poster or video.
-- Verify contact details and social links.
-- Add optimized local image/video assets for better loading performance.
+## Deployment
 
-**Note:** Demo photography and Google Fonts are loaded from external services, so an internet connection is needed to display them. The logo is included locally.
+This website is hosted using GitHub Pages.
+
+No Node.js, npm, build process, or frontend framework is required.
