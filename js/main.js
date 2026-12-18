@@ -488,13 +488,15 @@ function openVideo(project) {
    CLOSE VIDEO MODAL
 -------------------------------------------------- */
 
+
 function closeVideo() {
 
   if (!videoModal) return;
 
-  videoModal.close();
+  if (videoModal.open) {
+    videoModal.close();
+  }
 
-  // Stop playback when modal closes.
   if (videoFrame) {
     videoFrame.src = 'about:blank';
   }
@@ -502,6 +504,7 @@ function closeVideo() {
   document.body.classList.remove('modal-open');
 
 }
+
 
 
 if (modalClose) {
