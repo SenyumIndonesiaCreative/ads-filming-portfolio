@@ -640,14 +640,11 @@
 
 .cinema-header {
   width: 100%;
-  min-height: 76px;
-  padding: 0 5vw;
-
+  height: 48px;
+  padding: 0 2vw;
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  flex-shrink: 0;
 }
 
 .cinema-brand {
@@ -696,6 +693,13 @@
   padding: 25px 0 55px;
 }
 
+.cinema-content {
+  width: 96vw;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 8px 0 30px;
+}
+
 .cinema-video {
   position: relative;
   width: 100%;
@@ -713,12 +717,11 @@
 }
 
 .cinema-details {
-  padding-top: 28px;
-
+  padding: 18px 4px 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 30px;
+  gap: 20px;
 }
 
 .cinema-project p {
@@ -762,26 +765,26 @@
 
 /* Mobile */
 @media (max-width: 700px) {
-
   .cinema-header {
-    min-height: 60px;
-    padding: 0 20px;
+    height: 52px;
+    padding: 0 16px;
   }
 
-  .cinema-content {
+
+   .cinema-content {
     width: 100%;
-    padding: 12px 0 30px;
+    padding: 0 0 24px;
   }
 
   .cinema-video {
     width: 100%;
   }
 
-  .cinema-details {
-    padding: 22px 20px 0;
+ .cinema-details {
+    padding: 18px 16px 0;
     flex-direction: column;
     align-items: flex-start;
-    gap: 20px;
+    gap: 16px;
   }
 
   .cinema-signature {
