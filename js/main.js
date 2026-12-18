@@ -390,7 +390,208 @@ if (videoModal) {
 
 
 /* --------------------------------------------------
+   HERO BTS SLIDESHOW
+-------------------------------------------------- */
+
+const HERO_API_URL = API_URL + '?action=hero';
+
+const heroContainer = document.querySelector('.hero-image');
+
+function shuffleArray(array) {
+  const shuffled = [...array];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+}
+
+
+function loadHeroSlideshow() {
+
+  if (!heroContainer) return;
+
+  const callbackName = 'sicHeroCallback';
+  const script = document.createElement('script');
+
+  let completed = false;
+
+  const timeout = setTimeout(() => {
+
+    if (completed) return;
+
+    completed = true;
+
+    delete window[callbackName];
+    script.remove();
+
+    console.warn('Hero API timeout. Using fallback image.');
+
+  }, 12000);
+
+
+  window[callbackName] = function(data) {
+
+    if (completed) return;
+
+    completed = true;
+
+    clearTimeout(timeout);
+
+    script.remove();
+    delete window[callbackName];
+
+    if (
+      !data ||
+      data.success !== true ||
+      !Array.isArray(data.images) ||
+      data.images.length === 0
+    ) {
+      console.warn('No hero images found. Using fallback image.');
+      return;
+    }
+
+    initializeHeroSlideshow(data.images);
+
+  };
+
+
+  script.onerror = () => {
+
+    if (completed) return;
+
+    completed = true;
+
+    clearTimeout(timeout);
+
+    delete window[callbackName];
+
+    console.warn('Hero API unavailable. Using fallback image.');
+
+  };
+
+
+  script.src =
+    HERO_API_URL +
+    '&callback=' +
+    callbackName +
+    '&_=' +
+    Date.now();
+
+  document.body.appendChild(script);
+
+}
+
+
+function initializeHeroSlideshow(images) {
+
+  const imageList = shuffleArray(
+    images.filter(image => image.thumbnailUrl)
+  );
+
+  if (imageList.length === 0) return;
+
+  // Keep the original hero image as fallback.
+  const fallbackImage = heroContainer.querySelector('img');
+
+  if (!fallbackImage) return;
+
+  heroContainer.classList.add('has-hero-slideshow');
+
+  const layers = [];
+
+  for (let i = 0; i < 2; i++) {
+
+    const layer = document.createElement('img');
+
+    layer.className = 'hero-slideshow-layer';
+    layer.alt = '';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.loading = 'eager';
+
+    heroContainer.insertBefore(layer, fallbackImage);
+
+    layers.push(layer);
+
+  }
+
+  let currentIndex = 0;
+  let activeLayer = 0;
+
+  function getNextImage() {
+
+    const image = imageList[currentIndex];
+
+    currentIndex++;
+
+    if (currentIndex >= imageList.length) {
+      currentIndex = 0;
+    }
+
+    return image;
+  }
+
+
+  function showNextImage() {
+
+    const nextImage = getNextImage();
+    const nextLayerIndex = activeLayer === 0 ? 1 : 0;
+
+    const nextLayer = layers[nextLayerIndex];
+    const previousLayer = layers[activeLayer];
+
+    const duration = 5000 + Math.random() * 1000;
+
+    nextLayer.onload = () => {
+
+      nextLayer.style.setProperty(
+        '--hero-duration',
+        `${duration}ms`
+      );
+
+      nextLayer.classList.remove('is-visible', 'is-zooming');
+
+      // Restart Ken Burns animation.
+      void nextLayer.offsetWidth;
+
+      nextLayer.classList.add('is-visible', 'is-zooming');
+
+      previousLayer.classList.remove('is-visible');
+
+      // Hide original fallback once slideshow starts.
+      fallbackImage.classList.add('hero-fallback-hidden');
+
+      activeLayer = nextLayerIndex;
+
+      setTimeout(showNextImage, duration);
+
+    };
+
+    nextLayer.onerror = () => {
+
+      console.warn('Unable to load hero image:', nextImage.name);
+
+      setTimeout(showNextImage, 500);
+
+    };
+
+    nextLayer.src = nextImage.thumbnailUrl;
+
+  }
+
+
+  // Start slideshow.
+  showNextImage();
+
+}
+
+
+/* --------------------------------------------------
    INITIALIZE
 -------------------------------------------------- */
 
 loadPortfolio();
+loadHeroSlideshow();
