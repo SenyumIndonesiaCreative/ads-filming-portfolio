@@ -266,52 +266,56 @@
 
 
  
-<!-- Cinematic Video Modal -->
+
+<!-- Immersive Cinema Viewer -->
 <dialog class="video-modal" id="videoModal">
 
-  <div class="modal-shell">
+  <div class="cinema-viewer">
 
-    <header class="modal-topbar">
-      <div class="modal-brand">
-        <span>ADS FILMING</span>
-        <span>BY SIC</span>
-      </div>
+    <header class="cinema-header">
+      <a href="#top" class="cinema-brand">
+        ADS FILMING <span>BY SIC</span>
+      </a>
 
       <button
-        class="modal-close"
+        class="cinema-close"
         id="modalClose"
         type="button"
         aria-label="Close video"
       >
-        <span>Close</span>
-        <span class="close-symbol">×</span>
+        <span>ESC</span>
+        <span class="cinema-close-icon">×</span>
       </button>
     </header>
 
-    <div class="video-frame">
-      <iframe
-        id="videoFrame"
-        src="about:blank"
-        title="Portfolio video player"
-        allow="autoplay; picture-in-picture"
-        allowfullscreen
-        referrerpolicy="strict-origin-when-cross-origin"
-      ></iframe>
-    </div>
+    <main class="cinema-content">
 
-    <footer class="modal-footer">
-
-      <div class="modal-info">
-        <p id="modalClient">ADS FILMING</p>
-        <h3 id="modalTitle">Project title</h3>
+      <div class="cinema-video">
+        <iframe
+          id="videoFrame"
+          src="about:blank"
+          title="ADS FILMING Portfolio"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
       </div>
 
-      <div class="modal-index">
-        <span>NOW PLAYING</span>
-        <span>A SIC PRODUCTION</span>
+      <div class="cinema-details">
+
+        <div class="cinema-project">
+          <p id="modalClient">CLIENT / CATEGORY</p>
+          <h2 id="modalTitle">Project title</h2>
+        </div>
+
+        <div class="cinema-signature">
+          <span>SELECTED WORKS</span>
+          <span>SENYUM INDONESIA CREATIVE</span>
+        </div>
+
       </div>
 
-    </footer>
+    </main>
 
   </div>
 
