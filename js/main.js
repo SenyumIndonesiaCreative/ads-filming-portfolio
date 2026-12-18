@@ -397,12 +397,12 @@ const HERO_API_URL = API_URL + '?action=hero';
 
 const heroContainer = document.querySelector('.hero-image');
 
+
 function shuffleArray(array) {
   const shuffled = [...array];
 
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
 
@@ -424,7 +424,6 @@ function loadHeroSlideshow() {
     if (completed) return;
 
     completed = true;
-
     delete window[callbackName];
     script.remove();
 
@@ -438,7 +437,6 @@ function loadHeroSlideshow() {
     if (completed) return;
 
     completed = true;
-
     clearTimeout(timeout);
 
     script.remove();
@@ -464,7 +462,6 @@ function loadHeroSlideshow() {
     if (completed) return;
 
     completed = true;
-
     clearTimeout(timeout);
 
     delete window[callbackName];
@@ -488,19 +485,18 @@ function loadHeroSlideshow() {
 
 function initializeHeroSlideshow(images) {
 
-  const imageList = shuffleArray(
-    images.filter(image => image.thumbnailUrl)
-  );
+  const imageList = images.filter(image => image.thumbnailUrl);
 
   if (imageList.length === 0) return;
 
-  // Keep the original hero image as fallback.
-  const fallbackImage = heroContainer.querySelector('img');
+  const fallbackImage = heroContainer.querySelector(
+    'img:not(.hero-slideshow-layer)'
+  );
 
   if (!fallbackImage) return;
 
-  heroContainer.classList.add('has-hero-slideshow');
 
+  // Create two alternating image layers.
   const layers = [];
 
   for (let i = 0; i < 2; i++) {
@@ -518,26 +514,78 @@ function initializeHeroSlideshow(images) {
 
   }
 
-  let currentIndex = 0;
-  let activeLayer = 0;
 
+  let shuffledImages = shuffleArray(imageList);
+  let imageIndex = 0;
+  let activeLayer = 0;
+  let hasStarted = false;
+
+
+  // Avoid repeating images before all have been displayed.
   function getNextImage() {
 
-    const image = imageList[currentIndex];
+    if (imageIndex >= shuffledImages.length) {
 
-    currentIndex++;
+      const previousLastImage =
+        shuffledImages[shuffledImages.length - 1];
 
-    if (currentIndex >= imageList.length) {
-      currentIndex = 0;
+      shuffledImages = shuffleArray(imageList);
+      imageIndex = 0;
+
+      // Avoid the same image appearing at the shuffle boundary.
+      if (
+        shuffledImages.length > 1 &&
+        shuffledImages[0].id === previousLastImage.id
+      ) {
+        [shuffledImages[0], shuffledImages[1]] =
+          [shuffledImages[1], shuffledImages[0]];
+      }
+
     }
 
-    return image;
+    return shuffledImages[imageIndex++];
   }
 
 
-  function showNextImage() {
+  // Preload an image before displaying it.
+  function prepareNextImage(attempts = 0) {
 
-    const nextImage = getNextImage();
+    if (attempts >= imageList.length) {
+      return Promise.resolve(null);
+    }
+
+    const imageData = getNextImage();
+    const preload = new Image();
+
+    return new Promise(resolve => {
+
+      preload.onload = () => {
+        resolve({
+          data: imageData,
+          src: preload.src
+        });
+      };
+
+      preload.onerror = () => {
+
+        console.warn(
+          'Unable to load hero image:',
+          imageData.name
+        );
+
+        resolve(prepareNextImage(attempts + 1));
+
+      };
+
+      preload.src = imageData.thumbnailUrl;
+
+    });
+
+  }
+
+
+  function displayImage(preparedImage) {
+
     const nextLayerIndex = activeLayer === 0 ? 1 : 0;
 
     const nextLayer = layers[nextLayerIndex];
@@ -545,49 +593,66 @@ function initializeHeroSlideshow(images) {
 
     const duration = 5000 + Math.random() * 1000;
 
-    nextLayer.onload = () => {
+    nextLayer.classList.remove('is-visible', 'is-zooming');
 
-      nextLayer.style.setProperty(
-        '--hero-duration',
-        `${duration}ms`
-      );
+    nextLayer.style.setProperty(
+      '--hero-duration',
+      `${duration}ms`
+    );
 
-      nextLayer.classList.remove('is-visible', 'is-zooming');
+    nextLayer.src = preparedImage.src;
 
-      // Restart Ken Burns animation.
-      void nextLayer.offsetWidth;
+    // Restart the zoom animation.
+    void nextLayer.offsetWidth;
 
-      nextLayer.classList.add('is-visible', 'is-zooming');
+    nextLayer.classList.add('is-visible', 'is-zooming');
 
-      previousLayer.classList.remove('is-visible');
+    previousLayer.classList.remove('is-visible');
 
-      // Hide original fallback once slideshow starts.
+    // Hide fallback only after first successful image.
+    if (!hasStarted) {
       fallbackImage.classList.add('hero-fallback-hidden');
+      hasStarted = true;
+    }
 
-      activeLayer = nextLayerIndex;
+    activeLayer = nextLayerIndex;
 
-      setTimeout(showNextImage, duration);
+    return duration;
 
-    };
+  }
 
-    nextLayer.onerror = () => {
 
-      console.warn('Unable to load hero image:', nextImage.name);
+  async function runSlideshow(preparedImage) {
 
-      setTimeout(showNextImage, 500);
+    if (!preparedImage) {
+      console.warn('No accessible hero images. Keeping fallback.');
+      return;
+    }
 
-    };
+    const duration = displayImage(preparedImage);
 
-    nextLayer.src = nextImage.thumbnailUrl;
+    // Start loading the next image while current image is visible.
+    const nextImagePromise = prepareNextImage();
+
+    // Display each image for 5–6 seconds.
+    await new Promise(resolve => {
+      setTimeout(resolve, duration);
+    });
+
+    // Wait for the next image if its download is not finished.
+    const nextImage = await nextImagePromise;
+
+    if (nextImage) {
+      runSlideshow(nextImage);
+    }
 
   }
 
 
   // Start slideshow.
-  showNextImage();
+  prepareNextImage().then(runSlideshow);
 
 }
-
 
 /* --------------------------------------------------
    INITIALIZE
