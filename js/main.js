@@ -489,11 +489,7 @@ function initializeHeroSlideshow(images) {
 
   if (imageList.length === 0) return;
 
-  const fallbackImage = heroContainer.querySelector(
-    'img:not(.hero-slideshow-layer)'
-  );
 
-  if (!fallbackImage) return;
 
 
   // Create two alternating image layers.
@@ -508,8 +504,7 @@ function initializeHeroSlideshow(images) {
     layer.setAttribute('aria-hidden', 'true');
     layer.loading = 'eager';
 
-    heroContainer.insertBefore(layer, fallbackImage);
-
+    heroContainer.appendChild(layer);
     layers.push(layer);
 
   }
@@ -609,11 +604,7 @@ function initializeHeroSlideshow(images) {
 
     previousLayer.classList.remove('is-visible');
 
-    // Hide fallback only after first successful image.
-    if (!hasStarted) {
-      fallbackImage.classList.add('hero-fallback-hidden');
-      hasStarted = true;
-    }
+   hasStarted = true;
 
     activeLayer = nextLayerIndex;
 
