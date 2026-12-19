@@ -845,3 +845,11 @@ body.modal-open {
     font-size: 9px;
   }
 }
+
+/* ALL WORKS — VIDEO PLAYER SIZE */
+@media (min-width: 701px) {
+  .all-works-page .cinema-content {
+    width: min(900px, 70vw);
+    margin: 0 auto;
+  }
+}
